@@ -1,62 +1,43 @@
-CodeBeat - A Generative Music Sequencer
+# CodeBeat
 
-CodeBeat is a browser-based beat maker that lets you craft dynamic, generative rhythms and melodies using a simple, text-based syntax. Built with HTML, Tailwind CSS, and Tone.js, it offers a unique way to experiment with music production directly in your web browser.
+[Open CodeBeat](https://terminal.pald.me/codebeat/) and press **Play**. Tap a colored pad to remove a sound or an empty pad to add one. The first groove is ready to play.
 
-## Features
+![CodeBeat with the six tracks of Modern Funk](assets/studio.webp)
 
-**Live-Coding Sequencer**: Edit patterns in real-time and hear your changes instantly.
+## Make a loop
 
-**Powerful Generative Tools**: Use probabilistic triggers (`?3` for 30% chance) and random note selection (`(C4|E4|G4)`) to create ever-evolving patterns.
+1. Choose a groove or start with **Blank pattern**. Each group of four pads is one beat. On a phone, switch between steps 1–8 and 9–16 with the arrows.
+2. For a simple dance beat, add kicks on 1, 5, 9 and 13. Add snares on 5 and 13 and hi-hats on 3, 7, 11 and 15.
+3. Choose a pitch beside Synth or Bass before adding notes. Tap the track name to preview it, or use its speaker to mute it.
+4. Try **Remix** for a variation. **Undo** restores the previous pattern, including after a clear or preset change.
+5. **Save** replaces the one saved beat in this browser. Pick **My saved beat** under Groove to reload it. Copy your code elsewhere to keep additional versions.
+6. **Export WAV** renders four passes of the longest track as 44.1 kHz stereo PCM, up to two minutes. Short tracks repeat independently. Random notes are chosen again during export.
 
-**Six Built-in Instruments**: Includes Kick, Snare, Hihat, Tom, a polyphonic Synth, and a monophonic Bass synth.
+## Code mode
 
-**Full Suite of Master Controls**: Adjust BPM, Swing, and sculpt your sound with master effects like Reverb, Delay, and a resonant Low-Pass Filter.
+Each token is one sixteenth note. A note duration changes how long it sounds, without adding steps. The editor keeps playing the last valid pattern while you correct errors.
 
-**Customizable Synth Engine**: Choose from Saw, Square, Sine, and Triangle waveforms for the main synth.
+```text
+-- Eight steps per track
+kick: 9---9---
+snare: ----8---
+hihat: *-5?3*-5-
+synth: (C4|E4|G4)---D4:8---
+bass: C2:4-------
+```
 
-**Presets and Saving**: Load built-in presets to get started quickly, or save your own unique beats to your browser's local storage.
+- Drums use 1 through 9 for strength, * for a medium hit and o for an accent.
+- A dash or dot is a rest. Spaces inside patterns are rests too.
+- Notes accept sharps and flats. C4:8 is an eighth note. Default duration is a sixteenth.
+- ? repeats the preceding step with 50% probability. ?3 gives 30%. Each visit rolls again.
+- Use parentheses with a vertical bar to pick one note at random.
 
-**Modern UI**: A sleek, responsive interface with visual indicators that flash with each note played.
-
-**Keyboard Shortcuts**: 
-- **Ctrl/Cmd + Enter**: Toggle Play/Stop
-- **Ctrl/Cmd + S**: Save custom preset
-
-**Accessibility**: Full keyboard navigation, ARIA labels, and screen reader support.
-
-## How It Works
-
-Define patterns for each instrument using an intuitive syntax.
-
-Example:
-
--- A simple generative beat --
-kick: 9--5?2--9--5?8
-snare: ----9?6-------
-synth: (C4|E4|G4|A4)---(C4|E4|G4)---
-
-**Drums**: Use numbers 1-9 for velocity and `?` for probability.
-
-**Synths**: Define notes like `C4`, specify duration with `C4:8`, or create random melodies with `(C4|E4|G4)`.
-
-## Tech Stack
-
-**Frontend**: HTML5, Tailwind CSS (CDN)
-
-**Audio & Sequencing**: JavaScript with the powerful Tone.js library for Web Audio API management.
-
-**Architecture**: Modular ES6+ JavaScript for maintainability without build tools.
+**Shortcuts** — Ctrl or Cmd with Enter toggles playback. Ctrl or Cmd with S saves. Arrow keys navigate the pads.
 
 ## Development
 
-CodeBeat is designed to work as a static site without any build tooling. Simply open `index.html` in a modern web browser or serve it with any static file server.
+Run `python3 -m http.server 8000` from the repository root and open [localhost](http://localhost:8000). ES modules require HTTP. There is no build step or external runtime dependency.
 
-The codebase is organized into modular ES6 JavaScript files:
-- `assets/js/app.js` - Main application logic
-- `assets/js/parser.js` - Pattern parsing and syntax validation
-- `assets/js/audio.js` - Tone.js audio engine and synthesis
-- `assets/js/ui.js` - UI helpers and DOM manipulation
+Run `node tests/patterns.mjs` with Node 22.12+ to check timing, parsing, probability and edits. The audio engine uses Web Audio for both playback and offline rendering. Existing code saved under `codebeat_custom` is available under My saved beat.
 
-## License
-
-See LICENSE file for details.
+See [LICENSE](LICENSE).
