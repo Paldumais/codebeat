@@ -1,204 +1,83 @@
-<!DOCTYPE html>
-<html lang="en" class="h-full">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeBeat - A Coded Beat Maker</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/app.css">
-    <style>
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); background-color: #6366f1; }
-            50% { transform: scale(1.2); background-color: #a5b4fc; }
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes note-flash {
-            0%, 100% { background-color: #a5b4fc; box-shadow: 0 0 7px 2px #a5b4fc44; }
-            50% { background-color: #4f46e5; box-shadow: 0 0 15px 4px #a5b4fc77; }
-        }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #030712;
-            background-image: radial-gradient(at 27% 37%, hsla(215, 98%, 61%, 0.1) 0px, transparent 50%),
-                              radial-gradient(at 97% 21%, hsla(23, 98%, 61%, 0.1) 0px, transparent 50%),
-                              radial-gradient(at 70% 94%, hsla(333, 98%, 61%, 0.1) 0px, transparent 50%);
-        }
-        .font-mono { font-family: 'Roboto Mono', monospace; }
-        .glass-pane {
-            background-color: rgba(17, 24, 39, 0.6);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(55, 65, 81, 0.5);
-            transition: background-color 0.3s ease;
-        }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
-        ::selection { background: #4f46e5; color: white; }
-        .bpm-pulse-indicator.playing { animation: pulse 1s infinite; }
-        #progress-caret {
-            transition: transform 0.05s linear;
-            box-shadow: 0 0 15px 3px rgba(165, 180, 252, 0.7);
-        }
-        .animated-entry { animation: fadeInUp 0.5s ease-out forwards; }
-        .note-indicator { transition: background-color 0.1s ease, box-shadow 0.1s ease; }
-        .note-indicator.active { animation: note-flash 0.1s ease-out; }
-        .accordion-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease-out;
-        }
-        input[type=range] { -webkit-appearance: none; background: transparent; }
-        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 99px; background: #a5b4fc; cursor: pointer; margin-top: -6px; border: 2px solid #312e81; }
-        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #374151; border-radius: 99px; }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeBeat — Beat studio</title>
+  <meta name="description" content="Make beats with a drum grid, synth and bass. Start with a groove, edit the notes and export your loop as WAV.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/css/studio.css">
+  <script type="module" src="assets/js/studio.js"></script>
 </head>
-<body class="h-full text-gray-300 flex flex-col antialiased">
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-
-    <main id="main-content" class="w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex-grow grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-        <!-- Left Column: Controls & Info -->
-        <div class="lg:col-span-2 flex flex-col gap-6 w-full h-full">
-            <header class="animated-entry" style="animation-delay: 100ms;">
-                <h1 class="text-4xl font-bold text-white tracking-tight">Code<span class="text-indigo-400">Beat</span></h1>
-                <p class="text-gray-400 mt-1">Craft generative rhythms with code. (BETA)</p>
-            </header>
-            
-            <!-- Instructions -->
-            <div id="accordion-container" class="glass-pane rounded-2xl overflow-hidden animated-entry" style="animation-delay: 200ms;">
-                <div class="p-6">
-                    <h2 class="text-xl font-bold text-white mb-4">How to Code</h2>
-                    <div class="space-y-2 text-gray-300">
-                        <div class="accordion-item border-t border-gray-700">
-                            <button class="accordion-header w-full flex justify-between items-center py-3 text-left font-semibold text-indigo-400" aria-expanded="false" aria-controls="accordion-basic" id="accordion-header-basic">
-                                <span>Basic Sequencing</span>
-                                <svg class="w-5 h-5 transition-transform transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                            </button>
-                            <div class="accordion-content pb-2" id="accordion-basic" role="region" aria-labelledby="accordion-header-basic">
-                                <ul class="list-none mt-2 space-y-2 text-sm pl-2">
-                                    <li>Available drums: <code class="font-mono bg-gray-700 px-1 rounded-sm">kick</code>, <code class="font-mono bg-gray-700 px-1 rounded-sm">synth</code>, <code class="font-mono bg-gray-700 px-1 rounded-sm">bass</code>, <code class="font-mono bg-gray-700 px-1 rounded-sm">hihat</code>, <code class="font-mono bg-gray-700 px-1 rounded-sm">tom</code>.</li>
-                                    <li><code class="font-mono bg-gray-700 px-1 rounded-sm">1-9</code> : Hit with velocity (1=soft, 9=hard).</li>
-                                    <li><code class="font-mono bg-gray-700 px-1 rounded-sm">-</code> or <code class="font-mono bg-gray-700 px-1 rounded-sm">.</code> : Rest (silence).</li>
-                                    <li><code class="font-mono bg-gray-700 px-1 rounded-sm">C4:8</code>: Plays note C4 as an 8th note.</li>
-                                    <li><code class="font-mono bg-gray-700 px-1 rounded-sm">A3</code>: Plays note A3 as a 16th note (default).</li>
-                                </ul>
-                            </div>
-                        </div>
-                         <div class="accordion-item border-t border-gray-700">
-                             <button class="accordion-header w-full flex justify-between items-center py-3 text-left font-semibold text-indigo-400" aria-expanded="false" aria-controls="accordion-generative" id="accordion-header-generative">
-                                <span>Dynamic & Generative Sequencing</span>
-                                <svg class="w-5 h-5 transition-transform transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                            </button>
-                            <div class="accordion-content pb-2" id="accordion-generative" role="region" aria-labelledby="accordion-header-generative">
-                                 <ul class="list-none mt-2 space-y-2 text-sm pl-2">
-                                     <li><code class="font-mono bg-gray-700 px-1 rounded-sm">?</code>: 50% chance to play the previous step.</li>
-                                     <li><code class="font-mono bg-gray-700 px-1 rounded-sm">?3</code>: 30% chance to play the previous step. (1-9)</li>
-                                     <li><code class="font-mono bg-gray-700 px-1 rounded-sm">(C4|E4|G4)</code>: Plays C4, E4, or G4 at random.</li>
-                                     <li><span class="italic text-gray-400">e.g.,</span> <code class="font-mono bg-gray-700 px-1 rounded-sm">kick: 9--5?2--9--5?8</code></li>
-                                 </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="glass-pane p-6 rounded-2xl animated-entry flex flex-col sm:flex-row gap-4 items-center" style="animation-delay: 300ms;">
-                 <div class="w-full">
-                     <label for="preset-selector" class="text-sm font-medium text-gray-400 mb-2 block">Presets</label>
-                     <select id="preset-selector" class="w-full bg-gray-800/50 border border-gray-700 rounded-lg p-2.5 focus:ring-indigo-500 focus:border-indigo-500 transition"></select>
-                 </div>
-                 <div class="w-full sm:w-auto pt-0 sm:pt-7">
-                     <button id="save-button" class="w-full sm:w-auto bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold px-4 py-2.5 rounded-lg transition duration-200 shadow-lg shadow-indigo-600/20">Save</button>
-                 </div>
-            </div>
-
-            <div class="glass-pane p-6 rounded-2xl animated-entry" style="animation-delay: 400ms;">
-                <div class="flex flex-col gap-6">
-                    <div>
-                        <h3 class="text-base font-bold text-white mb-3">Master Controls</h3>
-                        <div class="flex flex-col sm:flex-row gap-6 items-center justify-between">
-                            <button id="play-button" class="w-full sm:w-32 h-14 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-indigo-500 transform hover:scale-105 active:scale-100 shadow-lg shadow-indigo-600/30" aria-label="Start playback">
-                                <svg id="play-icon" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4.018 14.385A1.75 1.75 0 006.25 16h7.5a1.75 1.75 0 001.75-1.75V5.75A1.75 1.75 0 0013.75 4h-7.5A1.75 1.75 0 004.5 5.75v8.25c0 .142.017.281.05.417zM6.25 5.5A.75.75 0 017 4.75h6A.75.75 0 0113.75 5.5v9a.75.75 0 01-.75.75h-6A.75.75 0 016.25 14.5v-9zM8 8a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" /><path d="M5.505 14.802A1.75 1.75 0 014 13.25V6.75a1.75 1.75 0 011.75-1.75h8.5A1.75 1.75 0 0116 6.75v6.5a1.75 1.75 0 01-1.495 1.734l-.005.001h-8.505zM5.75 6.5A.75.75 0 005 7.25v5.5a.75.75 0 00.75.75h8.5a.75.75 0 00.75-.75v-5.5a.75.75 0 00-.75-.75h-8.5z" clip-rule="evenodd" /></svg>
-                                <span id="play-text" class="text-xl ml-2">Play</span>
-                            </button>
-                            <div class="flex items-center space-x-4 w-full sm:w-auto">
-                                <div class="bpm-pulse-indicator w-3 h-3 rounded-full" aria-hidden="true"></div>
-                                <div class="flex-grow">
-                                     <label for="tempo-slider" class="text-sm font-medium text-gray-400 mb-2 block">BPM</label>
-                                     <input id="tempo-slider" type="range" min="40" max="240" value="120" class="w-full cursor-pointer" aria-label="Tempo in beats per minute">
-                                </div>
-                                <span id="tempo-display" class="text-lg font-mono bg-gray-800/50 border border-gray-700 px-3 py-2 rounded-lg w-16 text-center" aria-live="polite">120</span>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <label for="swing-slider" class="text-sm font-medium text-gray-400">Swing</label>
-                            <input id="swing-slider" type="range" min="0" max="100" value="0" class="w-full cursor-pointer mt-1" aria-label="Swing amount from 0 to 100">
-                        </div>
-                    </div>
-                     <div class="border-t border-gray-700 pt-4">
-                        <h3 class="text-base font-bold text-white mb-3">Synth Engine</h3>
-                         <div id="waveform-selector" class="grid grid-cols-4 gap-2" role="group" aria-label="Waveform selection">
-                             <button data-wave="fatsawtooth" class="wave-button bg-indigo-600 text-white p-2 rounded-lg text-sm transition" aria-label="Sawtooth waveform" aria-pressed="true">Saw</button>
-                             <button data-wave="square" class="wave-button bg-gray-700/80 hover:bg-gray-700 p-2 rounded-lg text-sm transition" aria-label="Square waveform" aria-pressed="false">Square</button>
-                             <button data-wave="sine" class="wave-button bg-gray-700/80 hover:bg-gray-700 p-2 rounded-lg text-sm transition" aria-label="Sine waveform" aria-pressed="false">Sine</button>
-                             <button data-wave="triangle" class="wave-button bg-gray-700/80 hover:bg-gray-700 p-2 rounded-lg text-sm transition" aria-label="Triangle waveform" aria-pressed="false">Triangle</button>
-                         </div>
-                     </div>
-                     <div class="border-t border-gray-700 pt-4 space-y-3">
-                        <h3 class="text-base font-bold text-white">Master Effects</h3>
-                        <div>
-                            <label for="reverb-slider" class="text-sm font-medium text-gray-400">Reverb</label>
-                            <input id="reverb-slider" type="range" min="0" max="100" value="30" class="w-full cursor-pointer mt-1" aria-label="Reverb amount from 0 to 100">
-                        </div>
-                        <div>
-                            <label for="delay-slider" class="text-sm font-medium text-gray-400">Delay</label>
-                            <input id="delay-slider" type="range" min="0" max="100" value="20" class="w-full cursor-pointer mt-1" aria-label="Delay feedback from 0 to 100">
-                        </div>
-                        <div>
-                            <label for="filter-cutoff-slider" class="text-sm font-medium text-gray-400">Filter Cutoff</label>
-                            <input id="filter-cutoff-slider" type="range" min="0" max="100" value="100" class="w-full cursor-pointer mt-1" aria-label="Filter cutoff frequency from 0 to 100">
-                        </div>
-                        <div>
-                            <label for="filter-resonance-slider" class="text-sm font-medium text-gray-400">Filter Resonance</label>
-                            <input id="filter-resonance-slider" type="range" min="0" max="100" value="0" class="w-full cursor-pointer mt-1" aria-label="Filter resonance from 0 to 100">
-                        </div>
-                     </div>
-                </div>
-            </div>
-
-            <footer class="mt-auto text-center text-xs text-gray-500 animated-entry" style="animation-delay: 500ms;">
-                <p>Copyright &copy; 2025 <a href="https://pxlbase.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-indigo-400 transition-colors">Pierre-Alexandre Lévesque Dumais</a></p>
-            </footer>
+<body>
+  <header>
+    <div class="wrap bar">
+      <h1><img src="assets/mark.svg" width="38" height="38" alt="">Code<span>Beat</span></h1>
+      <button id="help" title="Quick guide"><i data-icon="help"></i>Quick guide</button>
+      <button id="save" title="Save to this browser (Ctrl / Cmd + S)"><i data-icon="save"></i>Save</button>
+      <button id="export"><i data-icon="download"></i>Export WAV</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="bar transport" aria-label="Playback">
+      <button id="play" title="Play or stop (Ctrl / Cmd + Enter)"><i data-icon="play"></i><span>Play</span></button>
+      <label>Groove<select id="preset">
+        <option value="funk">Modern Funk</option><option value="house">House Groove</option>
+        <option value="trap">Trap Beat</option><option value="chill">Lo-fi Sunset</option>
+        <option value="generative">Generative</option><option value="empty">Blank pattern</option>
+        <option value="edited" disabled>Custom groove</option>
+      </select></label>
+      <div class="tempo">
+        <label for="tempo">Tempo · BPM</label>
+        <div class="bar"><button id="slower" aria-label="Decrease tempo">−</button><input id="tempo" type="number" min="40" max="240" value="108"><button id="faster" aria-label="Increase tempo">+</button></div>
+      </div>
+      <label>Swing <output for="swing"></output><input id="swing" type="range" value="6"></label>
+      <label>Volume <output for="volume"></output><input id="volume" type="range" value="76"></label>
+    </section>
+    <section class="panel" aria-label="Pattern editor">
+      <div class="bar tools">
+        <div class="switch bar">
+          <button id="grid" aria-pressed="true"><i data-icon="grid"></i>Grid</button>
+          <button id="code" aria-pressed="false"><i data-icon="code"></i>Code</button>
         </div>
-
-        <!-- Right Column: Editor -->
-        <div class="lg:col-span-3 glass-pane rounded-2xl shadow-inner flex flex-col overflow-hidden h-full min-h-[500px] lg:min-h-0 lg:h-[calc(100vh-4rem)] animated-entry" style="animation-delay: 500ms;">
-            <div id="status-bar" class="px-4 py-2 text-xs bg-green-900/50 border-b border-green-700 text-green-200">✓ Ready</div>
-            <div class="flex-grow flex">
-                <div id="instrument-indicators" class="p-4 pt-8 space-y-2 bg-gray-900/30"></div>
-                <div class="relative flex-grow">
-                    <div id="progress-container" class="absolute top-0 left-0 w-full h-8 pointer-events-none p-4">
-                        <div id="progress-caret" class="w-1 h-4 bg-indigo-300 rounded-full opacity-75"></div>
-                    </div>
-                    <textarea id="code-editor" class="w-full h-full p-4 pt-8 bg-transparent font-mono text-base text-gray-300 resize-none leading-relaxed focus:outline-none" spellcheck="false" wrap="off" aria-label="Code editor - Enter your beat patterns here"></textarea>
-                 </div>
-            </div>
-        </div>
-    </main>
-
-    <script type="module">
-        import { CodeBeat } from './assets/js/app.js';
-        
-        document.addEventListener('DOMContentLoaded', () => {
-            new CodeBeat();
-        });
-    </script>
+        <button id="remix" title="Generate a new groove"><i data-icon="dice"></i>Remix</button>
+        <button id="undo" title="Undo" disabled><i data-icon="undo"></i>Undo</button>
+        <button id="clear" title="Clear pattern"><i data-icon="trash"></i>Clear</button>
+      </div>
+      <div id="visual">
+        <div id="pages" class="bar" hidden><button id="prev" aria-label="Previous steps">‹</button><span id="range"></span><button id="next" aria-label="Next steps">›</button></div>
+        <div id="pads"></div>
+      </div>
+      <div id="source" hidden>
+        <textarea id="editor" spellcheck="false" autocapitalize="off" aria-label="Pattern code"></textarea>
+        <p id="error" role="alert"></p>
+        <p>Use <b>1–9</b> for drum hits, <b>-</b> for rests and <b>C4:8</b> for an eighth note. Try <b>(C4|E4|G4)</b> for a random note or <b>9?3</b> for a hit with a 30% chance of repeating.</p>
+      </div>
+      <div class="bar hint"><i data-icon="bulb"></i><span id="status" role="status">Press Play, then tap the pads to change the beat.</span></div>
+    </section>
+    <details open>
+      <summary><i data-icon="mix"></i>Sound &amp; effects</summary>
+      <div class="effects">
+        <label>Synth wave<select id="wave"><option>triangle</option><option>sine</option><option>square</option><option>sawtooth</option></select></label>
+        <label>Reverb <output for="reverb"></output><input id="reverb" type="range" value="14"></label>
+        <label>Delay <output for="delay"></output><input id="delay" type="range" value="10"></label>
+        <label>Low-pass <output for="cutoff"></output><input id="cutoff" type="range" value="94"></label>
+        <label>Resonance <output for="resonance"></output><input id="resonance" type="range" value="4"></label>
+      </div>
+    </details>
+    <footer>CodeBeat by <a href="https://terminal.pald.me/">Paldumais</a></footer>
+  </main>
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog"><button aria-label="Close guide">✕</button></form>
+    <h2 id="guide-title">Make your first beat</h2>
+    <ol>
+      <li>Press <b>Play</b>. Choose a groove, or choose Blank pattern to start from silence.</li>
+      <li>Each row plays a sound. Tap pads to turn hits on or off. Try a kick on 1, 5, 9 and 13 and a snare on 5 and 13.</li>
+      <li>Tap an instrument to hear it. Use its speaker to mute it. Pick a note beside Synth or Bass, then tap an empty pad.</li>
+      <li>Try <b>Remix</b> for a new idea. Undo restores the previous pattern. In Code, each row loops at its own length.</li>
+      <li><b>Save</b> keeps one beat in this browser. Find it under Groove. <b>Export WAV</b> downloads four passes of the longest row.</li>
+    </ol>
+    <p>Use Ctrl or ⌘ with Enter to play or stop, and with S to save. Arrow keys move between pads.</p>
+  </dialog>
 </body>
 </html>
